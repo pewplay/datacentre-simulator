@@ -1,14 +1,89 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171136">
   <title>Datacentre Simulator</title>
-  <meta name="description" content="Keep a creaky fictional cloud provider online by placing patch cables that bounce data packets into failing connections.">
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <canvas id="game" aria-label="Datacentre Simulator game area"></canvas>
+  <main id="app">
+    <section id="play" class="hidden" aria-label="Datacentre Simulator play area">
+      <header id="head">
+        <div class="stat"><span class="stat-label">Score</span><span id="stat-score" class="stat-value">0</span></div>
+        <div class="stat best-stat"><span class="stat-label">Best</span><span id="stat-best" class="stat-value">0</span></div>
+        <div class="stat"><span class="stat-label">Repair</span><span id="stat-repair" class="stat-value">1</span></div>
+        <div class="stat cable-stat"><span class="stat-label">Cables</span><span id="stat-cables" class="stat-value">0/3</span></div>
+        <div id="stable-wrap" aria-hidden="true"><span class="stat-label">Stable</span><div id="stable-track"><div id="stable-bar"></div></div></div>
+        <div class="topbar">
+          <button id="btn-undo" class="pp-iconbtn" type="button" aria-label="Remove newest cable" title="Remove newest cable (X)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5V11h4a5 5 0 0 1 0 10h-3v-2h3a3 3 0 0 0 0-6H9z"/></svg>
+          </button>
+          <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+          </button>
+          <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <button id="btn-end" class="pp-iconbtn" type="button" aria-label="End game">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="10.6" y="4" width="2.8" height="16" rx="1.4" transform="rotate(45 12 12)"/><rect x="10.6" y="4" width="2.8" height="16" rx="1.4" transform="rotate(-45 12 12)"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="stage">
+        <canvas id="game" role="img" aria-label="Datacentre room: place angled patch cables so flying data packets bounce into every server connection before its ping reaches 100"></canvas>
+        <div id="banner" aria-hidden="true"></div>
+      </div>
+      <p id="hint">Press in a stream, <strong>drag to angle</strong>, release — the dashed line previews the bounce. Keep every ping under <strong>50</strong>. Wheel / <strong>Q E</strong> rotates, <strong>X</strong> removes the newest cable.</p>
+      <p id="live" class="sr-only" aria-live="polite"></p>
+    </section>
+
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#241a52"/><rect x="7" y="12" width="15" height="28" rx="3" fill="#2e2a63"/><rect x="10" y="16" width="9" height="3" rx="1.5" fill="#4cc9c0"/><rect x="10" y="22" width="9" height="3" rx="1.5" fill="#8b5cf6"/><rect x="10" y="28" width="9" height="3" rx="1.5" fill="#ffd166"/><rect x="30" y="12" width="15" height="28" rx="3" fill="#2e2a63"/><rect x="33" y="16" width="9" height="3" rx="1.5" fill="#ff8c42"/><rect x="33" y="22" width="9" height="3" rx="1.5" fill="#4cc9c0"/><path d="M14 44 38 8" stroke="#fff4ec" stroke-width="3.5" stroke-linecap="round"/><circle cx="26" cy="26" r="3.4" fill="#ffd166"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">Datacentre Simulator</h1>
+            <p class="pp-start-lead">The night shift is yours. Packet streams fly across the server room while every connection's ping climbs — bounce the packets home with a handful of patch cables.</p>
+          </div>
+        </header>
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 320 90" aria-hidden="true"><rect width="320" height="90" fill="#241a52"/><g fill="#2e2a63"><rect x="18" y="14" width="42" height="62" rx="5"/><rect x="260" y="14" width="42" height="62" rx="5"/></g><g><rect x="26" y="22" width="26" height="6" rx="3" fill="#4cc9c0"/><rect x="26" y="34" width="26" height="6" rx="3" fill="#8b5cf6"/><rect x="26" y="46" width="26" height="6" rx="3" fill="#ffd166"/><rect x="268" y="22" width="26" height="6" rx="3" fill="#ff8c42"/><rect x="268" y="34" width="26" height="6" rx="3" fill="#4cc9c0"/><rect x="268" y="46" width="26" height="6" rx="3" fill="#ff5a4e"/></g><path d="M66 66h74" stroke="#4cc9c0" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/><path d="M140 66 254 26" stroke="#ffd166" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/><path d="M122 82 158 50" stroke="#fff4ec" stroke-width="7" stroke-linecap="round"/><circle cx="92" cy="66" r="6" fill="#4cc9c0"/><circle cx="196" cy="47" r="6" fill="#ffd166"/><circle cx="238" cy="31" r="5" fill="#fff4ec"/></svg>
+            <h2 class="pp-mode-title">Bounce packets, beat the ping</h2>
+            <p class="pp-mode-text">Press in a stream, <strong>drag to angle</strong> a patch cable and release: packets reflect off it like a mirror, and the dashed preview shows where they will go. Every delivered packet drops that connection's ping. Keep <strong>all pings under 50</strong> until the Stable bar fills to finish the repair — then the next failure is worse. Cables are few: placing one too many recycles your oldest. Golden <strong>surge packets</strong> count double.</p>
+            <div class="pp-seg" role="group" aria-label="Mode">
+              <button type="button" data-mode="calm">Calm shift</button>
+              <button type="button" data-mode="classic">Classic</button>
+              <button type="button" data-mode="rush">Rush hour</button>
+            </div>
+            <button id="btn-play" class="pp-btn primary" type="button">Start the shift</button>
+          </article>
+        </div>
+        <p id="record" class="pp-start-foot"></p>
+      </div>
+    </section>
+
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#241a52"/><rect x="8" y="12" width="14" height="28" rx="3" fill="#2e2a63"/><rect x="11" y="16" width="8" height="3" rx="1.5" fill="#4cc9c0"/><rect x="11" y="22" width="8" height="3" rx="1.5" fill="#ffd166"/><rect x="30" y="12" width="14" height="28" rx="3" fill="#2e2a63"/><rect x="33" y="16" width="8" height="3" rx="1.5" fill="#ff8c42"/><rect x="33" y="22" width="8" height="3" rx="1.5" fill="#4cc9c0"/><path d="M15 43 37 9" stroke="#fff4ec" stroke-width="3.5" stroke-linecap="round"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h1 id="ov-name" class="pp-title">Datacentre Simulator</h1>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div id="actions" class="pp-actions">
+          <button id="ov-primary" class="pp-btn primary" type="button">Resume</button>
+          <button id="ov-secondary" class="pp-btn" type="button">Restart</button>
+          <button id="ov-tertiary" class="pp-btn" type="button">Main menu</button>
+        </div>
+      </div>
+    </div>
+  </main>
   <script src="game.js"></script>
 </body>
 </html>

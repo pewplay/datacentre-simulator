@@ -6,7 +6,7 @@ Bounce flying data packets into failing server connections with angled patch cab
 
 ## How to play
 
-Pick Calm shift, Classic or Rush hour and press Start the shift. Press inside a packet stream and drag to angle the patch cable, then release to place it; the dashed line previews where packets that hit the cable will bounce. Packets reflect off cables like light off a mirror, and every packet that reaches a connection drops its ping. Keep all pings under 50 until the Stable bar fills to finish the repair. If any ping reaches 100 the datacentre goes offline (in Calm shift you have three integrity hearts first). You only get a few cables per repair and placing another recycles the oldest, so make each angle count.
+Pick Calm shift, Classic or Rush hour and press Start the shift. Press inside a packet stream and drag to angle the patch cable, then release to place it; the dashed line previews where packets that hit the cable will bounce. Packets reflect off cables like light off a mirror, and every packet that reaches a connection drops its ping. Keep all pings under 50 until the Stable bar fills to finish the repair. If any ping reaches 100 the datacentre goes offline (in Calm shift you have three integrity hearts first). The score and Stable bar sit across the top and the red button top-right is fullscreen. You only get a few cables per repair and placing another recycles the oldest, so make each angle count.
 
 | Input | Action |
 |---|---|
@@ -15,7 +15,8 @@ Pick Calm shift, Classic or Rush hour and press Start the shift. Press inside a 
 | Arrow keys or WASD | Move the keyboard placement cursor |
 | Space / Enter | Place a cable at the keyboard cursor |
 | X / Right-click | Remove the newest cable |
-| Pause button / P / Esc | Pause or resume |
+| Pause button / P / Esc | Pause or resume (Esc leaves fullscreen first) |
+| Red button (top-right) | Fullscreen |
 | M | Mute or unmute |
 
 ## Run it locally

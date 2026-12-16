@@ -1,5 +1,7 @@
 'use strict';
-/* Datacentre Simulator — PewPlay original.
+/* Datacentre Simulator — PewPlay original. Teal/amber/cream ops room:
+   mode panel top-left, big score + Stable bar top-centre, red fullscreen
+   top-right, no bars.
    Packet streams cross a server room; the player places angled patch
    cables that reflect packets into connections whose ping keeps rising.
    All code, graphics and sounds are generated here; no external assets. */
@@ -15,7 +17,8 @@
     ovTitle: $('ov-title'), ovText: $('ov-text'),
     ovPrimary: $('ov-primary'), ovSecondary: $('ov-secondary'), ovTertiary: $('ov-tertiary'),
     btnPlay: $('btn-play'), btnPause: $('btn-pause'), btnSound: $('btn-sound'),
-    btnEnd: $('btn-end'), btnUndo: $('btn-undo')
+    btnEnd: $('btn-end'), btnUndo: $('btn-undo'), btnFs: $('btn-fullscreen'),
+    hudModeName: $('hud-mode-name'), hudModeSub: $('hud-mode-sub')
   };
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -127,21 +130,21 @@
   function palette() {
     var dark = document.documentElement.getAttribute('data-theme') !== 'light';
     return dark ? {
-      dark: true, floor: '#17142e', floorEdge: '#241a52', grid: 'rgba(139,92,246,0.13)',
-      rack: '#221d47', rackLine: '#37306e', text: '#f2f2f7', sub: '#a7a3c7',
-      cable: '#fff4ec', cableCore: '#8b5cf6', ghost: 'rgba(255,244,236,0.85)',
+      dark: true, floor: '#0d2b2b', floorEdge: '#07201f', grid: 'rgba(120,220,190,0.12)',
+      tile: 'rgba(255,243,214,0.035)', rack: '#123c3a', rackLine: '#1f5a54', text: '#eef7ee', sub: '#9fc4b5',
+      cable: '#fff3d6', cableCore: '#ffb020', ghost: 'rgba(255,243,214,0.85)',
       good: '#2fbf71', warn: '#ffb020', bad: '#ff5a4e', barBg: 'rgba(255,255,255,0.16)'
     } : {
-      dark: false, floor: '#e9e7f7', floorEdge: '#d8d3f2', grid: 'rgba(106,74,240,0.14)',
-      rack: '#ffffff', rackLine: '#c9c2ea', text: '#1d1936', sub: '#5c5680',
-      cable: '#2b2350', cableCore: '#6a4af0', ghost: 'rgba(43,35,80,0.8)',
-      good: '#128a4c', warn: '#b26a00', bad: '#d92d20', barBg: 'rgba(29,25,54,0.14)'
+      dark: false, floor: '#e2eed2', floorEdge: '#bcd3a2', grid: 'rgba(15,90,80,0.22)',
+      tile: 'rgba(15,90,80,0.08)', rack: '#fffdf2', rackLine: '#7fa383', text: '#17352e', sub: '#57705f',
+      cable: '#0f5a50', cableCore: '#ffb020', ghost: 'rgba(15,90,80,0.8)',
+      good: '#128a4c', warn: '#b26a00', bad: '#d92d20', barBg: 'rgba(23,53,46,0.16)'
     };
   }
   var STREAM = [
     { color: '#12b5a5', shape: 'circle' },
     { color: '#ff8c42', shape: 'triangle' },
-    { color: '#8b5cf6', shape: 'square' },
+    { color: '#5b7a99', shape: 'square' },
     { color: '#3f8cff', shape: 'diamond' },
     { color: '#ff5a8a', shape: 'cross' }
   ];
@@ -200,6 +203,9 @@
     els.best.textContent = String(Math.round(Math.max(best(), score)));
     els.repair.textContent = String(repair);
     els.cables.textContent = cables.length + '/' + maxCables();
+    els.hudModeName.textContent = MODES[mode].label;
+    els.hudModeSub.textContent = 'Repair ' + repair + ' · ' + nodes.length + ' connections' +
+      (MODES[mode].lives > 1 ? ' · ' + '♥'.repeat(Math.max(0, lives)) : '');
     var need = MODES[mode].stable;
     els.stableBar.style.transform = 'scaleX(' + clamp(stable / need, 0, 1) + ')';
     canvas.setAttribute('aria-label',
@@ -226,8 +232,15 @@
   }
 
   /* ---------- flow ---------- */
+  function syncChrome() {
+    var inGame = state !== 'menu';
+    [els.btnUndo, els.btnPause, els.btnEnd].forEach(function (b) {
+      b.classList.toggle('hidden', !inGame);
+    });
+  }
   function showStart() {
     state = 'menu';
+    syncChrome();
     els.play.classList.add('hidden');
     els.overlay.classList.add('hidden');
     els.start.classList.remove('hidden');
@@ -255,6 +268,7 @@
     resize();
     setupRepair();
     state = 'playing';
+    syncChrome();
     banner('Repair 1 — pings under 50!', 2200);
     say('Shift started. Repair 1 with ' + nodes.length + ' connections. Place patch cables in the packet streams.');
     updateHud();
@@ -560,6 +574,10 @@
     /* floor */
     ctx.fillStyle = pal.floor;
     roundRect(0, 0, W, H, 18 * u); ctx.fill();
+    /* checker floor tiles */
+    ctx.fillStyle = pal.tile;
+    for (var tx = 0; tx < 12; tx++) for (var ty = 0; ty < 8; ty++)
+      if ((tx + ty) % 2 === 0) ctx.fillRect((W / 12) * tx, (H / 8) * ty, W / 12, H / 8);
     ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
     ctx.beginPath();
     for (i = 1; i < 12; i++) { ctx.moveTo((W / 12) * i, 0); ctx.lineTo((W / 12) * i, H); }
@@ -567,11 +585,15 @@
     ctx.stroke();
     /* decorative racks in the corners */
     ctx.fillStyle = pal.rack; ctx.strokeStyle = pal.rackLine;
-    [[14, 14], [W - 74 * u, 14], [14, H - 94 * u], [W - 74 * u, H - 94 * u]].forEach(function (pos) {
+    [[14, 108 * u], [W - 74 * u, 108 * u], [14, H - 94 * u], [W - 74 * u, H - 94 * u]].forEach(function (pos) {
       roundRect(pos[0], pos[1], 60 * u, 80 * u, 8 * u); ctx.fill(); ctx.stroke();
       for (var r = 0; r < 4; r++) {
         ctx.fillStyle = STREAM[r % STREAM.length].color;
         roundRect(pos[0] + 9 * u, pos[1] + (10 + r * 17) * u, 42 * u, 7 * u, 3.5 * u); ctx.fill();
+        ctx.fillStyle = pal.dark ? '#0d2b2b' : '#17352e';
+        ctx.beginPath(); ctx.arc(pos[0] + 45 * u, pos[1] + (13.5 + r * 17) * u, 2.2 * u, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pal.rackLine;
+        for (var v = 0; v < 3; v++) ctx.fillRect(pos[0] + (13 + v * 7) * u, pos[1] + (12 + r * 17) * u, 4 * u, 3 * u);
       }
       ctx.fillStyle = pal.rack;
     });
@@ -685,15 +707,6 @@
       ctx.fillText(f.text, f.x, f.y);
     });
     ctx.globalAlpha = 1;
-    /* calm integrity pips */
-    if (MODES[mode].lives > 1 && (state === 'playing' || state === 'between')) {
-      ctx.fillStyle = pal.bad;
-      ctx.font = '800 ' + Math.round(18 * u) + 'px system-ui, sans-serif';
-      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      var hearts = '';
-      for (i = 0; i < lives; i++) hearts += '♥';
-      ctx.fillText(hearts, 18 * u, 22 * u);
-    }
   }
 
   /* ---------- main loop ---------- */
@@ -723,7 +736,7 @@
   canvas.addEventListener('pointerdown', function (ev) {
     if (state !== 'playing') return;
     ev.preventDefault();
-    canvas.setPointerCapture(ev.pointerId);
+    try { canvas.setPointerCapture(ev.pointerId); } catch (err) {}
     var p = toLogical(ev);
     kbCursor = null;
     aim = { x: clamp(p.x, 0, W), y: clamp(p.y, 0, H), angle: aimAngle, dragging: true };
@@ -763,10 +776,12 @@
       return;
     }
     if (state === 'paused') {
+      if (k === 'Escape' && fsElement()) return; /* Esc exits fullscreen, no resume */
       if (k === 'Escape' || k === 'p' || k === 'P') { ev.preventDefault(); resume(); }
       return;
     }
     if (state !== 'playing') return;
+    if (k === 'Escape' && fsElement()) return; /* Esc exits fullscreen, no pause */
     if (k === 'Escape' || k === 'p' || k === 'P') { ev.preventDefault(); pause(); return; }
     if (k === 'x' || k === 'X' || k === 'Backspace') { ev.preventDefault(); undoCable(); return; }
     if (k === 'q' || k === 'Q' || k === 'e' || k === 'E') {
@@ -829,6 +844,32 @@
     else if (state === 'over') showStart();
   });
   els.ovTertiary.addEventListener('click', function () { blurBtn(els.ovTertiary); showStart(); });
+
+
+  /* fullscreen: red button in-game, also in the menu. Safari iPhone has no
+     element fullscreen: button hidden; a refused request hides it too. */
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { els.btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) els.btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', function () { syncFs(); setTimeout(resize, 60); });
+  document.addEventListener('webkitfullscreenchange', function () { syncFs(); setTimeout(resize, 60); });
+  els.btnFs.addEventListener('click', function () {
+    blurBtn(els.btnFs);
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { els.btnFs.classList.add('hidden'); });
+    } catch (err) { els.btnFs.classList.add('hidden'); }
+  });
 
   /* ---------- test / screenshot hooks ---------- */
   function arrange() {

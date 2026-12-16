@@ -1,1 +1,89 @@
-{"$schema":"https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json","about":"Datacentre Simulator puts you on the night shift in a server room that will not stay quiet. Streams of data packets fly across the floor from the wall ports, while every connection's ping climbs second by second. Your only tool is a handful of patch cables: drop one into a stream, angle it like a mirror, and the packets bounce off it — hopefully straight into the connection that needs them.\n\nEach delivered packet knocks that connection's ping down. Get every ping under 50 and hold them there until the Stable bar fills, and the repair is done — but the next failure brings more connections, faster packets and a steeper climb. Cables are scarce, so placing one too many recycles your oldest, and a single connection that reaches 100 takes the whole datacentre offline. Golden surge packets are worth double, if you can route them home.\n\nPlay a Calm shift with slower pings and three integrity hearts, the Classic one-mistake shift, or Rush hour for faster streams and half-again scoring. Your best score and longest shift for each mode are saved on this device.","author":"PewPlay","category":"Puzzle","controls":[{"action":"Angle a patch cable, release to place it","input":"Press + drag / Touch + drag"},{"action":"Rotate the cable preview (Shift for fine steps)","input":"Mouse wheel / Q, E"},{"action":"Move the keyboard placement cursor","input":"Arrow keys or WASD"},{"action":"Place a cable at the keyboard cursor","input":"Space / Enter"},{"action":"Remove the newest cable","input":"X / Right-click"},{"action":"Pause or resume","input":"Pause button / P / Esc"},{"action":"Mute or unmute","input":"M"}],"cover":"cover.png","description":"Bounce flying data packets into failing server connections with angled patch cables, and keep every ping under 50. Free in your browser.","draft":false,"faq":[{"answer":"Yes. It is completely free and runs in your browser with no download or sign-up.","question":"Is Datacentre Simulator free to play?"},{"answer":"Calm shift has slower packets and ping climb, an extra cable, and three integrity hearts before the datacentre goes offline. Classic is the one-mistake shift: any connection reaching 100 ends the run. Rush hour makes streams faster and pings climb quicker, but every point counts half as much again.","question":"What are the three modes?"},{"answer":"Placing another cable recycles your oldest one. The oldest cable pulses with a dashed outline so you can see which one will disappear, and pressing X removes your newest cable if you want to rethink an angle.","question":"What happens when I run out of patch cables?"},{"answer":"Yes. Each packet stream has its own shape (circle, triangle, square, diamond or cross), every connection shows its ping as a number and a ring with a tick at the 50 target, and a connection in danger shows a warning bang, so colour is never the only clue.","question":"Can I play if I am colour-blind?"},{"answer":"Yes. Press, drag to angle and release with your finger; the room adapts to portrait and landscape screens, the game pauses automatically if you switch apps, and your best score for each mode is saved on the device.","question":"Does it work on phones and tablets?"}],"howToPlay":"Pick Calm shift, Classic or Rush hour and press Start the shift. Press inside a packet stream and drag to angle the patch cable, then release to place it; the dashed line previews where packets that hit the cable will bounce. Packets reflect off cables like light off a mirror, and every packet that reaches a connection drops its ping. Keep all pings under 50 until the Stable bar fills to finish the repair. If any ping reaches 100 the datacentre goes offline (in Calm shift you have three integrity hearts first). You only get a few cables per repair and placing another recycles the oldest, so make each angle count.","orientation":"any","playMode":"SinglePlayer","screenshots":["screenshots/1.png","screenshots/2.png","screenshots/3.png"],"tags":["physics","bounce","simulation","timing","servers","colorblind friendly"],"tips":["Place cables inside a busy stream, not next to the connection: one good angle can feed a server for the whole repair.","A cable reflects like a mirror, so its angle should sit halfway between the incoming stream and the connection — watch the dashed preview while you drag.","The ring around each connection is its ping, with a tick at the 50 target; a connection showing a warning bang needs packets right now.","Your oldest cable pulses with a dashed outline when the next placement would recycle it, so you always know what you are about to lose.","Golden surge packets drop ping twice as fast and score double: it is worth re-angling a cable to catch one."],"title":"Datacentre Simulator"}
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "about": "Datacentre Simulator puts you on the night shift in a server room that will not stay quiet. Streams of data packets fly across the floor from the wall ports, while every connection's ping climbs second by second. Your only tool is a handful of patch cables: drop one into a stream, angle it like a mirror, and the packets bounce off it — hopefully straight into the connection that needs them.\n\nEach delivered packet knocks that connection's ping down. Get every ping under 50 and hold them there until the Stable bar fills, and the repair is done — but the next failure brings more connections, faster packets and a steeper climb. Cables are scarce, so placing one too many recycles your oldest, and a single connection that reaches 100 takes the whole datacentre offline. Golden surge packets are worth double, if you can route them home.\n\nPlay a Calm shift with slower pings and three integrity hearts, the Classic one-mistake shift, or Rush hour for faster streams and half-again scoring. Your best score and longest shift for each mode are saved on this device. The score and Stable bar sit across the top, and the red button top-right is fullscreen.",
+  "author": "PewPlay",
+  "category": "Puzzle",
+  "controls": [
+    {
+      "action": "Angle a patch cable, release to place it",
+      "input": "Press + drag / Touch + drag"
+    },
+    {
+      "action": "Rotate the cable preview (Shift for fine steps)",
+      "input": "Mouse wheel / Q, E"
+    },
+    {
+      "action": "Move the keyboard placement cursor",
+      "input": "Arrow keys or WASD"
+    },
+    {
+      "action": "Place a cable at the keyboard cursor",
+      "input": "Space / Enter"
+    },
+    {
+      "action": "Remove the newest cable",
+      "input": "X / Right-click"
+    },
+    {
+      "input": "Pause button / P / Esc",
+      "action": "Pause or resume (Esc leaves fullscreen first)"
+    },
+    {
+      "action": "Mute or unmute",
+      "input": "M"
+    },
+    {
+      "action": "Fullscreen",
+      "input": "Red button (top-right)"
+    }
+  ],
+  "cover": "cover.png",
+  "description": "Bounce flying data packets into failing server connections with angled patch cables, and keep every ping under 50. Free in your browser.",
+  "draft": false,
+  "faq": [
+    {
+      "answer": "Yes. It is completely free and runs in your browser with no download or sign-up.",
+      "question": "Is Datacentre Simulator free to play?"
+    },
+    {
+      "answer": "Calm shift has slower packets and ping climb, an extra cable, and three integrity hearts before the datacentre goes offline. Classic is the one-mistake shift: any connection reaching 100 ends the run. Rush hour makes streams faster and pings climb quicker, but every point counts half as much again.",
+      "question": "What are the three modes?"
+    },
+    {
+      "answer": "Placing another cable recycles your oldest one. The oldest cable pulses with a dashed outline so you can see which one will disappear, and pressing X removes your newest cable if you want to rethink an angle.",
+      "question": "What happens when I run out of patch cables?"
+    },
+    {
+      "answer": "Yes. Each packet stream has its own shape (circle, triangle, square, diamond or cross), every connection shows its ping as a number and a ring with a tick at the 50 target, and a connection in danger shows a warning bang, so colour is never the only clue.",
+      "question": "Can I play if I am colour-blind?"
+    },
+    {
+      "answer": "Yes. Press, drag to angle and release with your finger; the room adapts to portrait and landscape screens, the game pauses automatically if you switch apps, and your best score for each mode is saved on the device. The red button top-right switches to fullscreen where the device allows it.",
+      "question": "Does it work on phones and tablets?"
+    }
+  ],
+  "howToPlay": "Pick Calm shift, Classic or Rush hour and press Start the shift. Press inside a packet stream and drag to angle the patch cable, then release to place it; the dashed line previews where packets that hit the cable will bounce. Packets reflect off cables like light off a mirror, and every packet that reaches a connection drops its ping. Keep all pings under 50 until the Stable bar fills to finish the repair. If any ping reaches 100 the datacentre goes offline (in Calm shift you have three integrity hearts first). You only get a few cables per repair and placing another recycles the oldest, so make each angle count.",
+  "orientation": "any",
+  "playMode": "SinglePlayer",
+  "screenshots": [
+    "screenshots/1.png",
+    "screenshots/2.png",
+    "screenshots/3.png"
+  ],
+  "tags": [
+    "physics",
+    "bounce",
+    "simulation",
+    "timing",
+    "servers",
+    "colorblind friendly"
+  ],
+  "tips": [
+    "Place cables inside a busy stream, not next to the connection: one good angle can feed a server for the whole repair.",
+    "A cable reflects like a mirror, so its angle should sit halfway between the incoming stream and the connection — watch the dashed preview while you drag.",
+    "The ring around each connection is its ping, with a tick at the 50 target; a connection showing a warning bang needs packets right now.",
+    "Your oldest cable pulses with a dashed outline when the next placement would recycle it, so you always know what you are about to lose.",
+    "Golden surge packets drop ping twice as fast and score double: it is worth re-angling a cable to catch one."
+  ],
+  "title": "Datacentre Simulator"
+}
